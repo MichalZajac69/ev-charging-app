@@ -18,3 +18,4 @@ coverage/
 # Prisma local database files
 *.db
 *.db-journal
+.tsupgrader/

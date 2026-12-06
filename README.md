@@ -26,6 +26,13 @@ Monorepo for an electric-vehicle charging application:
 
    The seed inserts four example chargers and can be run again safely.
 
+   Carbon Intensity endpoints:
+
+   - `GET http://localhost:3000/api/energy-mix` — UTC daily averages for today and the next two days.
+   - `GET http://localhost:3000/api/best-charging-window?hours=3` — cleanest forecast window for 1–6 hours across the next two UTC days.
+
+   Incomplete forecasts include coverage counts; an unavailable upstream API or a forecast with no complete window returns HTTP 503 rather than HTTP 500. Invalid charging durations return HTTP 400.
+
 ## Frontend
 
 From `frontend/`:
