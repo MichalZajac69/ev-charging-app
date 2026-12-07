@@ -4,12 +4,31 @@ import { describe, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import { createApp } from "../src/app";
 import type { GenerationLoader } from "../src/carbonIntensity";
+import type { ReservationStore } from "../src/reservationStore";
+
+const unusedReservationStore: ReservationStore = {
+  async listChargers() {
+    return [];
+  },
+  async listReservations() {
+    return [];
+  },
+  async transaction() {
+    throw new Error("Reservation routes are not used in this test.");
+  },
+  async deleteReservation() {
+    return false;
+  },
+};
 
 async function withServer(
   loadIntervals: GenerationLoader,
   run: (baseUrl: string) => Promise<void>,
 ) {
-  const server = createApp(loadIntervals).listen(0);
+  const server = createApp({
+    loadIntervals,
+    reservations: unusedReservationStore,
+  }).listen(0);
   await once(server, "listening");
 
   const address = server.address() as AddressInfo;

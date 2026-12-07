@@ -33,6 +33,15 @@ Monorepo for an electric-vehicle charging application:
 
    Incomplete forecasts include coverage counts; an unavailable upstream API or a forecast with no complete window returns HTTP 503 rather than HTTP 500. Invalid charging durations return HTTP 400.
 
+   Charger and reservation endpoints:
+
+   - `GET http://localhost:3000/api/chargers` — chargers ordered by name.
+   - `GET http://localhost:3000/api/reservations` — reservations with charger details, ordered by start time.
+   - `POST http://localhost:3000/api/reservations` — create a reservation by sending JSON with `chargerId`, an ISO-8601 `startTime` including timezone, and integer `hours` from 1 to 6. Example: `{"chargerId":"<charger-id>","startTime":"2030-05-10T10:00:00.000Z","hours":2}`.
+   - `DELETE http://localhost:3000/api/reservations/<reservation-id>` — cancel a reservation.
+
+   PostgreSQL transaction-scoped advisory locks serialize reservation attempts for the same charger before checking for overlap. Conflicting bookings return HTTP 409; a missing charger or reservation returns HTTP 404. Reservation endpoint tests use an in-memory store and do not write to Neon.
+
 ## Frontend
 
 From `frontend/`:
@@ -52,4 +61,4 @@ The Vite development server runs on the address printed in the terminal. The opt
 
 ## Tests
 
-No application behavior has been implemented yet, so test suites are not included in this initial scaffold. Add backend tests for reservation validation and overlapping bookings, and frontend tests for the energy and reservation flows as those features are implemented.
+Backend tests cover energy aggregation and forecast gaps, plus reservation validation, conflict detection, per-charger availability, and cancellation. The reservation tests use an isolated in-memory store so running the suite never creates or deletes Neon data. Run them with `cd backend && npm test`. Frontend flow tests remain to be added as the frontend behavior is implemented.

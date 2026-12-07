@@ -6,12 +6,89 @@ import {
   loadGenerationIntervals,
   type GenerationLoader,
 } from "./carbonIntensity";
+import type { ReservationStore } from "./reservationStore";
+import {
+  createReservation,
+  parseReservationRequest,
+  ReservationError,
+} from "./reservations";
 
-export function createApp(loadIntervals: GenerationLoader = loadGenerationIntervals) {
+export function createApp(options: {
+  reservations: ReservationStore;
+  loadIntervals?: GenerationLoader;
+}) {
   const app = express();
+  const { reservations, loadIntervals = loadGenerationIntervals } = options;
 
   app.use(cors());
   app.use(express.json());
+
+  app.get("/api/chargers", async (_request, response) => {
+    try {
+      response.json(await reservations.listChargers());
+    } catch (error) {
+      console.error("Unable to load chargers:", error);
+      response.status(500).json({
+        error: "Nie udało się pobrać listy ładowarek.",
+        code: "CHARGERS_UNAVAILABLE",
+      });
+    }
+  });
+
+  app.get("/api/reservations", async (_request, response) => {
+    try {
+      response.json(await reservations.listReservations());
+    } catch (error) {
+      console.error("Unable to load reservations:", error);
+      response.status(500).json({
+        error: "Nie udało się pobrać listy rezerwacji.",
+        code: "RESERVATIONS_UNAVAILABLE",
+      });
+    }
+  });
+
+  app.post("/api/reservations", async (request, response) => {
+    try {
+      const input = parseReservationRequest(request.body);
+      const reservation = await createReservation(reservations, input);
+      response.status(201).json(reservation);
+    } catch (error) {
+      if (error instanceof ReservationError) {
+        response.status(error.status).json({
+          error: error.message,
+          code: error.code,
+        });
+        return;
+      }
+
+      console.error("Unable to create reservation:", error);
+      response.status(500).json({
+        error: "Nie udało się utworzyć rezerwacji.",
+        code: "RESERVATION_CREATION_FAILED",
+      });
+    }
+  });
+
+  app.delete("/api/reservations/:id", async (request, response) => {
+    try {
+      const deleted = await reservations.deleteReservation(request.params.id);
+      if (!deleted) {
+        response.status(404).json({
+          error: "Rezerwacja nie istnieje.",
+          code: "RESERVATION_NOT_FOUND",
+        });
+        return;
+      }
+
+      response.status(204).end();
+    } catch (error) {
+      console.error("Unable to delete reservation:", error);
+      response.status(500).json({
+        error: "Nie udało się anulować rezerwacji.",
+        code: "RESERVATION_CANCELLATION_FAILED",
+      });
+    }
+  });
 
   app.get("/health", (_request, response) => {
     response.json({ status: "ok" });
