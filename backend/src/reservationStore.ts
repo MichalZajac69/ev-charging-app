@@ -61,8 +61,9 @@ export class PrismaReservationStore implements ReservationStore {
     return this.prisma.$transaction(async (transaction) =>
       work({
         lockCharger: async (chargerId) => {
-          await transaction.$queryRaw`
-            SELECT pg_advisory_xact_lock(hashtext(${chargerId}))
+          await transaction.$queryRaw<Array<{ locked: number }>>`
+            SELECT 1 AS locked
+            FROM pg_advisory_xact_lock(hashtext(${chargerId}))
           `;
         },
         chargerExists: async (chargerId) =>

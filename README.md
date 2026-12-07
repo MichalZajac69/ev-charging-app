@@ -32,6 +32,7 @@ Monorepo for an electric-vehicle charging application:
    - `GET http://localhost:3000/api/best-charging-window?hours=3` — cleanest forecast window for 1–6 hours across the next two UTC days.
 
    Incomplete forecasts include coverage counts; an unavailable upstream API or a forecast with no complete window returns HTTP 503 rather than HTTP 500. Invalid charging durations return HTTP 400.
+   The backend allows the Vite origin `http://localhost:5173` by default; set `FRONTEND_URL` in `backend/.env` to override it.
 
    Charger and reservation endpoints:
 
