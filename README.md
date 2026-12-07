@@ -1,65 +1,125 @@
-# EV Charging
+# Zielona Trasa
 
-Monorepo for an electric-vehicle charging application:
+Zielona Trasa pomaga zaplanować ładowanie samochodu elektrycznego wtedy, gdy miks energetyczny jest czystszy. Aplikacja pobiera prognozy brytyjskiej produkcji energii z publicznego [UK Carbon Intensity API](https://api.carbonintensity.org.uk/generation/), a rezerwacje ładowarek zapisuje w PostgreSQL.
 
-- `backend/` — Node.js, TypeScript, Express, Prisma, PostgreSQL
-- `frontend/` — React, TypeScript, Vite, Tailwind CSS
+## Funkcje
 
-## Database setup
+- **Miks energetyczny na 3 dni** — średni udział źródeł energii dla dziś, jutra i pojutrza, pokazany na wykresach kołowych; wyróżniony jest udział czystej energii.
+- **Najlepszy czas ładowania** — kalkulator wyszukuje najczystsze okno dla ładowania trwającego od 1 do 6 pełnych godzin. Analizuje prognozę w interwałach 30-minutowych, uwzględnia przejście przez północ i oznacza niepełne dane.
+- **Rezerwacje ładowarek** — trwały zapis w PostgreSQL, lista rezerwacji i harmonogram zajętości. Transakcyjna blokada dla wybranej ładowarki zapobiega kolizjom; konflikt terminu zwraca `409 Conflict`.
+- **Nawigacja zakładkowa** — osobne widoki: Start, Energia, Najlepszy czas i Rezerwacje.
 
-1. Create a PostgreSQL database in Neon and copy its connection string.
-2. Create `backend/.env` (copy `backend/.env.example`) and paste the URL as the value of `DATABASE_URL`:
+## Stos technologiczny
+
+Repozytorium jest monorepo z dwoma niezależnymi projektami i własnymi zależnościami:
+
+| Katalog | Technologie |
+| --- | --- |
+| `backend/` | Node.js, Express 5, TypeScript, Prisma, PostgreSQL (w tym Neon), Vitest |
+| `frontend/` | React, TypeScript, Vite, Tailwind CSS |
+
+## Wymagania
+
+- Node.js i npm
+- Dostęp do bazy PostgreSQL. Możesz użyć lokalnego serwera PostgreSQL lub bazy w Neon.
+
+## Konfiguracja
+
+1. Skopiuj `backend/.env.example` do `backend/.env`.
+2. W `backend/.env` ustaw `DATABASE_URL` na swój connection string PostgreSQL. Dla Neon użyj connection stringu z panelu Neon i zachowaj wymagane parametry SSL.
+3. Opcjonalnie ustaw:
+   - `PORT` — port backendu; domyślnie `3000`.
+   - `FRONTEND_URL` — dozwolone źródło CORS; domyślnie `http://localhost:5173`.
+4. Frontend domyślnie łączy się z `http://localhost:3000`. Jeśli backend działa pod innym adresem, utwórz `frontend/.env` i ustaw `VITE_API_URL`, na przykład:
 
    ```env
-   DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
+   VITE_API_URL=http://localhost:3000
    ```
 
-   **Paste the Neon URL in `backend/.env`, not in the frontend.** This file is ignored by Git. Keep the URL private.
-3. From `backend/`, install dependencies and create the database tables:
+`backend/.env` i `frontend/.env` nie są śledzone przez Git. Nie umieszczaj sekretów w kodzie ani w `VITE_API_URL`. Plik `backend/.env.example` zawiera wyłącznie przykładowe wartości.
 
-   ```sh
-   npm install
-   npm run db:migrate
-   npm run db:seed
-   npm run dev
-   ```
+## Uruchomienie lokalne
 
-   The seed inserts four example chargers and can be run again safely.
+### 1. Instalacja zależności backendu
 
-   Carbon Intensity endpoints:
+W katalogu głównym repozytorium:
 
-   - `GET http://localhost:3000/api/energy-mix` — UTC daily averages for today and the next two days.
-   - `GET http://localhost:3000/api/best-charging-window?hours=3` — cleanest forecast window for 1–6 hours across the next two UTC days.
+```powershell
+Set-Location backend
+npm install
+```
 
-   Incomplete forecasts include coverage counts; an unavailable upstream API or a forecast with no complete window returns HTTP 503 rather than HTTP 500. Invalid charging durations return HTTP 400.
-   The backend allows the Vite origin `http://localhost:5173` by default; set `FRONTEND_URL` in `backend/.env` to override it.
+### 2. Przygotowanie bazy
 
-   Charger and reservation endpoints:
+Wciąż w `backend/`:
 
-   - `GET http://localhost:3000/api/chargers` — chargers ordered by name.
-   - `GET http://localhost:3000/api/reservations` — reservations with charger details, ordered by start time.
-   - `POST http://localhost:3000/api/reservations` — create a reservation by sending JSON with `chargerId`, an ISO-8601 `startTime` including timezone, and integer `hours` from 1 to 6. Example: `{"chargerId":"<charger-id>","startTime":"2030-05-10T10:00:00.000Z","hours":2}`.
-   - `DELETE http://localhost:3000/api/reservations/<reservation-id>` — cancel a reservation.
+```powershell
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+```
 
-   PostgreSQL transaction-scoped advisory locks serialize reservation attempts for the same charger before checking for overlap. Conflicting bookings return HTTP 409; a missing charger or reservation returns HTTP 404. Reservation endpoint tests use an in-memory store and do not write to Neon.
+Migracje tworzą tabele `Charger` i `Reservation`. Seed dodaje cztery przykładowe ładowarki.
 
-## Frontend
+### 3. Uruchomienie backendu
 
-From `frontend/`:
+W `backend/`:
 
-```sh
+```powershell
+npm run dev
+```
+
+API będzie dostępne domyślnie pod `http://localhost:3000`.
+
+### 4. Instalacja i uruchomienie frontendu
+
+Otwórz drugie okno terminala w katalogu głównym repozytorium:
+
+```powershell
+Set-Location frontend
 npm install
 npm run dev
 ```
 
-The Vite development server runs on the address printed in the terminal. The optional `VITE_API_URL` setting can be added to `frontend/.env` when configuring the frontend to call the backend.
+Otwórz adres Vite wyświetlony w terminalu (domyślnie `http://localhost:5173`).
 
-## Project decisions
+## Endpointy API
 
-- The backend and frontend are separate applications with independent dependencies and build commands, while sharing one repository.
-- PostgreSQL persists chargers and reservations. A reservation belongs to one charger and stores explicit start and end timestamps.
-- The database connection string is read only by Prisma on the backend; secrets are never placed in frontend environment variables or committed.
+Wszystkie endpointy są zdefiniowane w `backend/src/app.ts`.
 
-## Tests
+| Metoda i ścieżka | Opis |
+| --- | --- |
+| `GET /health` | Stan backendu, np. `{"status":"ok"}`. |
+| `GET /api/chargers` | Lista ładowarek. |
+| `GET /api/reservations` | Lista rezerwacji wraz z przypisaną ładowarką. |
+| `POST /api/reservations` | Tworzy rezerwację. Wymaga JSON z `chargerId`, `startTime` w formacie ISO 8601 ze strefą czasową oraz całkowitym `hours` od 1 do 6. Zwraca `201`; walidacja `400`, brak ładowarki `404`, kolizja terminu tej samej ładowarki `409`. |
+| `DELETE /api/reservations/:id` | Usuwa rezerwację; zwraca `204` lub `404`, jeśli jej nie ma. |
+| `GET /api/energy-mix` | Średni miks energetyczny i udział czystej energii dla trzech dni w strefie UTC. |
+| `GET /api/best-charging-window?hours=3` | Najlepsze okno ładowania. Parametr `hours` przyjmuje pełne wartości od `1` do `6`; błędna wartość zwraca `400`. Niepełna prognoza bez dostępnego pełnego okna lub niedostępność Carbon Intensity API zwraca `503`. |
 
-Backend tests cover energy aggregation and forecast gaps, plus reservation validation, conflict detection, per-charger availability, and cancellation. The reservation tests use an isolated in-memory store so running the suite never creates or deletes Neon data. Run them with `cd backend && npm test`. Frontend flow tests remain to be added as the frontend behavior is implemented.
+Przykładowe ciało `POST /api/reservations`:
+
+```json
+{
+  "chargerId": "id-ladowarki",
+  "startTime": "2030-05-10T10:00:00.000Z",
+  "hours": 2
+}
+```
+
+## Testy i buildy
+
+Testy backendu używają odizolowanego magazynu in-memory i nie zapisują ani nie usuwają danych w bazie Neon.
+
+```powershell
+# Testy backendu (Vitest)
+Set-Location backend
+npm test
+
+# Build backendu
+npm run build
+
+# Build frontendu (TypeScript i Vite)
+Set-Location ..\frontend
+npm run build
+```
