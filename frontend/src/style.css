@@ -19,6 +19,10 @@
   --paper: #fffefa;
 }
 
+html {
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -66,6 +70,8 @@ button:disabled {
 }
 
 .app-shell {
+  min-height: 100vh;
+  background: #f7f8f3;
   overflow: hidden;
 }
 
@@ -147,6 +153,42 @@ button:disabled {
   color: #627068;
   font-size: 12px;
   font-weight: 550;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #dfe6dc;
+  border-radius: 50%;
+  color: #426c4d;
+  background: #fbfcf8;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: #b9cbb6;
+  color: #244b34;
+  background: #eef4e9;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
 }
 
 .main-nav a:hover {
@@ -2100,5 +2142,504 @@ main {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #111a16;
+  --ink: #e4eee6;
+  --forest: #a7c7a6;
+  --moss: #9ab99c;
+  --lime: #c9e78c;
+  --muted: #aab9ae;
+  --line: #34463c;
+  --paper: #1b2923;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell {
+  color: #e4eee6;
+  background: #111a16;
+}
+
+html[data-theme="dark"] .site-header {
+  border-bottom-color: #2b3b32;
+}
+
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand strong,
+html[data-theme="dark"] .main-nav a[aria-current="page"] {
+  color: #e4eee6;
+}
+
+html[data-theme="dark"] .brand small,
+html[data-theme="dark"] .header-status,
+html[data-theme="dark"] .main-nav a {
+  color: #b0beb4;
+}
+
+html[data-theme="dark"] .main-nav a[aria-current="page"] {
+  background: #2a4033;
+}
+
+html[data-theme="dark"] .main-nav a:hover {
+  color: #d3ebcc;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  border-color: #405348;
+  color: #d2e7a5;
+  background: #202f28;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  border-color: #69836f;
+  color: #eff8de;
+  background: #2c4034;
+}
+
+html[data-theme="dark"] .hero-copy h1,
+html[data-theme="dark"] .section-heading h2 {
+  color: #e5eee7;
+}
+
+html[data-theme="dark"] .hero-description,
+html[data-theme="dark"] .section-description,
+html[data-theme="dark"] .hero-art-caption {
+  color: #b1c0b5;
+}
+
+html[data-theme="dark"] .hero-kicker,
+html[data-theme="dark"] .section-kicker {
+  color: #a6c5a5;
+}
+
+html[data-theme="dark"] .hero-copy h1 em {
+  color: #9fc5a6;
+}
+
+html[data-theme="dark"] .hero-clean-pill,
+html[data-theme="dark"] .live-label,
+html[data-theme="dark"] .booking-summary {
+  border-color: #3a5042;
+  color: #c4d2c8;
+  background: #1d2c25;
+}
+
+html[data-theme="dark"] .hero-clean-pill strong {
+  color: #c7e4b7;
+}
+
+html[data-theme="dark"] .hero-link {
+  color: #c4e3bd;
+}
+
+html[data-theme="dark"] .hero-link span {
+  border-color: #5a7660;
+  color: #c8dfc2;
+}
+
+html[data-theme="dark"] .hero-link:hover span {
+  color: #14251b;
+  background: #b7d29c;
+}
+
+html[data-theme="dark"] .hero-art::before {
+  background:
+    radial-gradient(circle at 43% 39%, rgba(196, 218, 183, 0.13), transparent 28%),
+    radial-gradient(circle, #26382c 0%, #1d2c23 59%, rgba(29, 44, 35, 0) 60%);
+}
+
+html[data-theme="dark"] .hero-orbit {
+  border-color: rgba(167, 202, 163, 0.3);
+}
+
+html[data-theme="dark"] .hero-orbit-two {
+  border-color: rgba(167, 202, 163, 0.2);
+}
+
+html[data-theme="dark"] .hero-sun {
+  background: #d4c589;
+  box-shadow: 0 0 42px rgba(222, 201, 140, 0.15);
+}
+
+html[data-theme="dark"] .energy-card,
+html[data-theme="dark"] .booking-form,
+html[data-theme="dark"] .reservation-list-card,
+html[data-theme="dark"] .schedule-card {
+  border-color: #34473c;
+  background: #1b2923;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+}
+
+html[data-theme="dark"] .energy-card-today {
+  border-color: #54745a;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .energy-card-heading h3,
+html[data-theme="dark"] .schedule-heading h3,
+html[data-theme="dark"] .list-heading h3,
+html[data-theme="dark"] .form-heading h3 {
+  color: #e0ebe2;
+}
+
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .day-index {
+  color: #a5b4a9;
+}
+
+html[data-theme="dark"] .cleanest-badge {
+  border-color: #496149;
+  color: #d3e7bb;
+  background: #2b3d2c;
+}
+
+html[data-theme="dark"] .donut-center {
+  color: #dce8df;
+  background: #1b2923;
+}
+
+html[data-theme="dark"] .donut-center span,
+html[data-theme="dark"] .source-name {
+  color: #b4c2b8;
+}
+
+html[data-theme="dark"] .donut-center strong {
+  color: #c1e0b5;
+}
+
+html[data-theme="dark"] .chart-empty {
+  border-color: #35473b;
+  color: #b0beb4;
+}
+
+html[data-theme="dark"] .source-list,
+html[data-theme="dark"] .list-heading {
+  border-color: #34463b;
+}
+
+html[data-theme="dark"] .source-value {
+  color: #d8e4da;
+}
+
+html[data-theme="dark"] .data-note {
+  color: #e4c881;
+}
+
+html[data-theme="dark"] .data-note-warn {
+  color: #efaa98;
+}
+
+html[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #25352c, #304137, #25352c);
+}
+
+html[data-theme="dark"] .window-section {
+  background:
+    radial-gradient(ellipse at 2% 110%, rgba(114, 157, 111, 0.16), transparent 37%),
+    linear-gradient(115deg, #183b2c, #142f24 56%, #1b4030);
+}
+
+html[data-theme="dark"] .window-result-card {
+  border-color: #405447;
+  color: #e2ece4;
+  background: #202f28;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .window-card-top h3 {
+  color: #e2ece4;
+}
+
+html[data-theme="dark"] .window-result-card .eyebrow {
+  color: #aec2ae;
+}
+
+html[data-theme="dark"] .duration-picker {
+  background: #17241d;
+}
+
+html[data-theme="dark"] .duration-picker button {
+  color: #b0beb3;
+}
+
+html[data-theme="dark"] .duration-picker button:hover {
+  color: #d8edc8;
+}
+
+html[data-theme="dark"] .duration-picker button.duration-active {
+  color: #1a2a20;
+  background: #c8dfa9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .score-orbit {
+  border-color: #465e4c;
+  color: #b9d8ab;
+  background: #293a2e;
+}
+
+html[data-theme="dark"] .window-score strong {
+  color: #c8e3b7;
+}
+
+html[data-theme="dark"] .window-score div > span,
+html[data-theme="dark"] .window-times div > span {
+  color: #b3c1b7;
+}
+
+html[data-theme="dark"] .window-times {
+  border-color: #405047;
+}
+
+html[data-theme="dark"] .window-times strong {
+  color: #dce7de;
+}
+
+html[data-theme="dark"] .window-coverage {
+  color: #e5cc8d;
+}
+
+html[data-theme="dark"] .window-loading,
+html[data-theme="dark"] .list-loading {
+  color: #c0cec3;
+}
+
+html[data-theme="dark"] .spinner {
+  border-color: #405347;
+  border-top-color: #b7d29c;
+}
+
+html[data-theme="dark"] .spinner-light {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+}
+
+html[data-theme="dark"] .window-error {
+  color: #eed4a9;
+}
+
+html[data-theme="dark"] .window-error-icon {
+  background: #3b3428;
+}
+
+html[data-theme="dark"] .window-error p {
+  color: #c6bda9;
+}
+
+html[data-theme="dark"] .button-lime {
+  color: #1a2a20;
+  background: #c9e39f;
+}
+
+html[data-theme="dark"] .button-lime:not(:disabled):hover {
+  background: #d5ecae;
+}
+
+html[data-theme="dark"] .button-dark {
+  color: #eff6ef;
+  background: #315d43;
+}
+
+html[data-theme="dark"] .button-dark:not(:disabled):hover {
+  background: #3c704f;
+}
+
+html[data-theme="dark"] .summary-icon {
+  color: #c9e4bd;
+  background: #2a4030;
+}
+
+html[data-theme="dark"] .booking-summary strong {
+  color: #e0ebe2;
+}
+
+html[data-theme="dark"] .booking-summary div > span {
+  color: #b2c0b6;
+}
+
+html[data-theme="dark"] .notice-error {
+  border-color: #754d43;
+  color: #f0c1b2;
+  background: #342521;
+}
+
+html[data-theme="dark"] .notice-error > span:first-child {
+  background: #50332c;
+}
+
+html[data-theme="dark"] .notice-success {
+  border-color: #466348;
+  color: #c6e2bf;
+  background: #24352a;
+}
+
+html[data-theme="dark"] .notice-success > span:first-child {
+  background: #344a35;
+}
+
+html[data-theme="dark"] .form-step {
+  border-color: #415847;
+  color: #c3dfb7;
+  background: #29392e;
+}
+
+html[data-theme="dark"] .field-label {
+  color: #d1ddd4;
+}
+
+html[data-theme="dark"] .select-wrap select,
+html[data-theme="dark"] .booking-form input {
+  border-color: #405248;
+  color: #e1ebe3;
+  background: #17231d;
+}
+
+html[data-theme="dark"] .select-wrap select option {
+  color: #e1ebe3;
+  background: #17231d;
+}
+
+html[data-theme="dark"] .booking-form input {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .select-wrap > span,
+html[data-theme="dark"] .form-duration-note {
+  color: #b6c4b9;
+}
+
+html[data-theme="dark"] .form-footnote {
+  color: #aab8ad;
+}
+
+html[data-theme="dark"] .reservation-count {
+  color: #d3e8c1;
+  background: #2c3d2e;
+}
+
+html[data-theme="dark"] .reservation-empty > span,
+html[data-theme="dark"] .empty-calendar-icon {
+  color: #c1d9b7;
+  background: #2a3b2e;
+}
+
+html[data-theme="dark"] .reservation-empty strong,
+html[data-theme="dark"] .schedule-empty strong {
+  color: #d6e2d9;
+}
+
+html[data-theme="dark"] .reservation-empty p,
+html[data-theme="dark"] .schedule-empty p {
+  color: #b0beb4;
+}
+
+html[data-theme="dark"] .reservation-item {
+  border-color: #34453b;
+}
+
+html[data-theme="dark"] .reservation-date-block {
+  color: #d2e4c4;
+  background: #2a3b2d;
+}
+
+html[data-theme="dark"] .reservation-date-block span,
+html[data-theme="dark"] .reservation-details span {
+  color: #b4c1b6;
+}
+
+html[data-theme="dark"] .reservation-details strong {
+  color: #e0e9e2;
+}
+
+html[data-theme="dark"] .reservation-details small {
+  color: #c3d9b5;
+}
+
+html[data-theme="dark"] .cancel-button {
+  border-color: #67483f;
+  color: #efb6a5;
+  background: #2e2522;
+}
+
+html[data-theme="dark"] .cancel-button:hover:not(:disabled) {
+  border-color: #916052;
+  background: #3b2b26;
+}
+
+html[data-theme="dark"] .schedule-horizon {
+  color: #c0cec3;
+  background: #2a392f;
+}
+
+html[data-theme="dark"] .schedule-empty {
+  border-color: #46584b;
+  background: #17241d;
+}
+
+html[data-theme="dark"] .schedule-date {
+  color: #d0ddd3;
+}
+
+html[data-theme="dark"] .schedule-count,
+html[data-theme="dark"] .timeline-axis > span,
+html[data-theme="dark"] .timeline-charger,
+html[data-theme="dark"] .schedule-outside,
+html[data-theme="dark"] .schedule-footnote {
+  color: #aebcb1;
+}
+
+html[data-theme="dark"] .schedule-day,
+html[data-theme="dark"] .timeline-axis {
+  border-color: #35473d;
+}
+
+html[data-theme="dark"] .timeline-track {
+  border-color: #34453a;
+  background: #17231d;
+}
+
+html[data-theme="dark"] .timeline-gridline {
+  border-color: #435348;
+}
+
+html[data-theme="dark"] .timeline-booking {
+  color: #1a2a20;
+  background: #c4dda0;
+  box-shadow: inset 0 0 0 1px rgba(201, 231, 140, 0.25);
+}
+
+html[data-theme="dark"] .closing-note p {
+  color: #b4c2b7;
+}
+
+html[data-theme="dark"] .closing-note strong {
+  color: #c6dfb6;
+}
+
+html[data-theme="dark"] .site-footer {
+  border-color: #2f4036;
+  color: #aebbb1;
+  background: #17231d;
+}
+
+html[data-theme="dark"] .brand-footer strong {
+  color: #d1ddd4;
+}
+
+html[data-theme="dark"] .brand-footer small {
+  color: #a9b8ad;
+}
+
+@media (max-width: 680px) {
+  .header-actions {
+    justify-content: flex-end;
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
   }
 }

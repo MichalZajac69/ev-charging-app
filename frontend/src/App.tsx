@@ -465,6 +465,22 @@ function ReservationSchedule({
 }
 
 type AppView = "start" | "energia" | "okno" | "rezerwacje";
+type Theme = "light" | "dark";
+
+const THEME_STORAGE_KEY = "zielona-trasa-theme";
+
+function getInitialTheme(): Theme {
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  } catch (error) {
+    console.warn("Nie udało się odczytać zapisanego motywu:", error);
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
 
 function getViewFromHash(): AppView {
   const hash = window.location.hash.slice(1);
@@ -475,6 +491,7 @@ function getViewFromHash(): AppView {
 
 function App() {
   const [activeView, setActiveView] = useState<AppView>(getViewFromHash);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [energyMix, setEnergyMix] = useState<EnergyMix | null>(null);
   const [energyLoading, setEnergyLoading] = useState(true);
   const [energyError, setEnergyError] = useState("");
@@ -498,6 +515,18 @@ function App() {
   const [cancellingId, setCancellingId] = useState("");
 
   const todayCleanShare = energyMix?.days[0]?.cleanEnergyPercentage;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#111a16" : "#f7f8f3");
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      console.warn("Nie udało się zapisać wybranego motywu:", error);
+    }
+  }, [theme]);
 
   useEffect(() => {
     const syncView = () => setActiveView(getViewFromHash());
@@ -693,9 +722,30 @@ function App() {
           <a aria-current={activeView === "okno" ? "page" : undefined} href="#okno">Najlepszy czas</a>
           <a aria-current={activeView === "rezerwacje" ? "page" : undefined} href="#rezerwacje">Rezerwacje</a>
         </nav>
-        <div className="header-status">
-          <span className="status-dot" />
-          <span>Wielka Brytania · live</span>
+        <div className="header-actions">
+          <div className="header-status">
+            <span className="status-dot" />
+            <span>Wielka Brytania · live</span>
+          </div>
+          <button
+            aria-label="Przełącz tryb kolorów"
+            aria-pressed={theme === "dark"}
+            className="theme-toggle"
+            onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
+            title={`Przełącz na tryb ${theme === "light" ? "ciemny" : "jasny"}`}
+            type="button"
+          >
+            {theme === "light" ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3.7" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
+              </svg>
+            )}
+          </button>
         </div>
       </header>
 
