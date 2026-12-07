@@ -2,8 +2,8 @@
 
 ## Wdrożenie online — Live Demo
 
-- **Frontend:** [adres do uzupełnienia]
-- **Backend API:** [adres do uzupełnienia]
+- **Frontend:** https://ev-charging-app-gold-one.vercel.app/
+- **Backend API:** https://zielona-trasa-api.onrender.com
 
 ## Opis aplikacji
 
